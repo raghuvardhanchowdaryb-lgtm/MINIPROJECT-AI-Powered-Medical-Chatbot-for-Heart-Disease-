@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Home - AI-Powered Medical Chatbot & Heart Disease Prediction</title>
+    <meta name="description" content="An interactive showcase and simulation platform demonstrating deep learning models for cardiovascular diagnostics, featuring visual attention map projections and automated clinical reports.">
+    <meta name="keywords" content="Cardiology AI, Vision Transformer, Medical Chatbot, BioGPT, ResNet, Heart Disease Detection">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Main Navigation Header -->
+    <header>
+        <div class="nav-container">
+            <div class="logo-section">
+                <i class="fas fa-heartbeat logo-icon"></i>
+                <span class="logo-text">Heart Home</span>
+            </div>
+            <nav class="nav-links">
+                <span class="nav-item active" data-page="landing-page" id="nav-landing-link">
+                    <i class="fas fa-home"></i> <span>Overview</span>
+                </span>
+                <span class="nav-item" data-page="patient-page" id="nav-patient-link" style="display: none;">
+                    <i class="fas fa-procedures"></i> <span>Patient Portal</span>
+                </span>
+                <span class="nav-item" data-page="doctor-page" id="nav-doctor-link" style="display: none;">
+                    <i class="fas fa-user-md"></i> <span>Doctor Queue</span>
+                </span>
+                <span class="nav-item" data-page="settings-page" id="nav-settings-link" style="display: none;">
+                    <i class="fas fa-cog"></i> <span>Settings</span>
+                </span>
+                <div id="nav-user-badge-container"></div>
+                
+                <!-- Global Theme Switcher -->
+                <div style="display: flex; align-items: center; gap: 6px; margin-right: 10px; background: rgba(255,255,255,0.03); border:1px solid var(--border-color); padding: 4px 10px; border-radius: 20px;">
+                    <i class="fas fa-palette" style="color:var(--accent-cyan); font-size:12px;" id="header-theme-icon"></i>
+                    <select id="header-theme-select" style="background:transparent; color:white; border:none; font-size:12px; font-family:inherit; cursor:pointer; outline:none;" onchange="appState.changeThemeAccent(this.value)">
+                        <option value="cyan" style="background:var(--bg-dark);">Cyan Accent</option>
+                        <option value="crimson" style="background:var(--bg-dark);">Crimson Accent</option>
+                    </select>
+                </div>
+
+                <button class="glass-button" id="nav-login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button class="glass-button" id="nav-logout-btn" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 1. PRESENTATION LANDING PAGE -->
+    <main id="landing-page" class="page-section active-section">
+        <!-- Hero Section -->
+        <section class="hero-showcase">
+            <div class="hero-text">
+                <h1>AI-Powered <span class="crimson">Cardiovascular</span> Diagnostics & <span class="cyan">Clinical</span> Chatbots</h1>
+                <p>An interactive, high-fidelity platform demonstrating the synergy of Vision Transformers and Large Language Models in accelerating preliminary heart disease screenings.</p>
+                <div style="display: flex; gap: 16px;">
+                    <button class="primary-button" onclick="document.getElementById('auth-modal-overlay').classList.add('active-modal');">
+                        <i class="fas fa-play-circle"></i> Launch Simulation Platform
+                    </button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-sphere"></div>
+                <svg class="hero-waveform" viewBox="0 0 400 150">
+                    <path d="M 0 75 L 80 75 L 90 60 L 100 90 L 110 75 L 150 75 L 158 30 L 168 120 L 178 75 L 210 75 L 215 65 L 220 85 L 225 75 L 270 75 L 278 10 L 288 140 L 298 75 L 400 75" />
+                </svg>
+            </div>
+        </section>
+    </main>
+
+    <!-- 2. PATIENT PORTAL DASHBOARD -->
+    <section id="patient-page" class="page-section">
+        <div class="patient-dashboard-grid">
+            <!-- Predictive Scanner Box -->
+            <div class="glass-panel scan-card">
+                <div class="scan-card-header">
+                    <h3><i class="fas fa-heartbeat" style="color: var(--accent-crimson);"></i> AI Diagnostic Scan Engine</h3>
+                    <span class="scan-model-badge" id="active-scan-model-badge">Vision Model: ViT</span>
+                </div>
+
+                <!-- 1. Upload Dropzone -->
+                <div id="upload-dropzone-container">
+                    <div class="upload-drop-zone" id="upload-dropzone-el">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h4>Drag & drop medical image here</h4>
+                        <p>Supports: ECG, Chest X-ray, MRI, CT Scan (Max 4MB)</p>
+                    </div>
+                    
+                    <div class="sample-uploads-container">
+                        <div class="sample-uploads-title">OR CLICK A SAMPLE DIAGNOSTIC TEST CHART BELOW:</div>
+                        <div class="sample-grid">
+                            <div class="sample-card" onclick="processSampleCard('assets/sample_ecg.png', 'ECG')">
+                                <img src="assets/sample_ecg.png" alt="ECG Trace">
+                                <span>ECG telemetry</span>
+                            </div>
+                            <div class="sample-card" onclick="processSampleCard('assets/sample_xray.png', 'Chest X-ray')">
+                                <img src="assets/sample_xray.png" alt="Chest Xray">
+                                <span>Chest X-ray</span>
+                            </div>
+                            <div class="sample-card" onclick="processSampleCard('assets/sample_mri.png', 'Cardiac MRI')">
+                                <img src="assets/sample_mri.png" alt="Cardiac MRI">
+                                <span>Cardiac MRI</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Processing Scanner Canvas -->
+                <div class="prediction-viewer" id="prediction-viewer-container">
+                    <div class="scanner-canvas-wrapper">
+                        <canvas id="scanner-canvas-el" class="scanner-canvas" width="500" height="350"></canvas>
+                        <canvas id="heatmap-overlay-canvas-el" class="heatmap-overlay-canvas" width="500" height="350"></canvas>
+                        <div class="scan-laser-line" id="scan-laser-line-el"></div>
+                        <div class="analysis-status-overlay">
+                            <div class="status-indicator" id="scanner-status-text">
+                                <span class="dot"></span> Awaiting Scan Initialization
+                            </div>
+                            <button class="glass-button" onclick="appState.resetPatientScanForm()" style="padding: 4px 10px; font-size:11px;">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Progress controls -->
+                    <div class="scanner-progress-bar-container">
+                        <div class="scanner-progress-bar" id="scanner-progress-bar-el"></div>
+                    </div>
+
+                    <div class="scanner-options-bar">
+                        <div style="display:flex; gap:10px; flex:1;">
+                            <select id="scan-category-select" class="glass-input" style="background:var(--bg-dark); color:white; border:1px solid var(--border-color); padding: 8px; border-radius:6px; font-size:13px; font-family:inherit;">
+                                <option value="ECG">ECG Traces</option>
+                                <option value="Chest X-ray">Chest X-rays</option>
+                                <option value="Cardiac MRI">Cardiac MRI</option>
+                                <option value="CT Scan">CT Scan</option>
+                            </select>
+                            <select id="scan-model-select" class="glass-input" style="background:var(--bg-dark); color:white; border:1px solid var(--border-color); padding: 8px; border-radius:6px; font-size:13px; font-family:inherit;">
+                                <option value="vit">ViT (Transformer)</option>
+                                <option value="resnet">ResNet-50</option>
+                                <option value="densenet">DenseNet121</option>
+                            </select>
+                        </div>
+                        <button class="primary-button" id="run-scan-btn" onclick="runPredictiveScanning()">
+                            <i class="fas fa-stethoscope"></i> Run AI Analysis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Result metrics card -->
+                <div class="glass-panel results-card" id="results-card-container" style="display: none;">
+                    <div class="results-header">
+                        <h3>Diagnostic Report Summary</h3>
+                        <span class="diagnosis-badge" id="result-diagnosis-badge">Awaiting</span>
+                    </div>
+                    <div class="results-metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-label">Model Classification confidence</div>
+                            <div class="metric-value cyan-txt" id="result-confidence-val">0.00%</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Inference Status Output</div>
+                            <div class="metric-value" id="result-status-val">Normal</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Scan Submitted Time</div>
+                            <div class="metric-value" id="result-submitted-time-val" style="font-size: 14px; padding-top: 4px; line-height: 1.4;">--:--</div>
+                        </div>
+                    </div>
+                    <div class="anomalies-list" id="result-anomalies-box">
+                        <h4>Classified Cardiovascular Anomalies:</h4>
+                        <div class="anomalies-tags" id="result-anomalies-tags"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column Wrapper -->
+            <div style="display: flex; flex-direction: column;">
+                <!-- Profile Card Panel (shown/hidden by settings) -->
+                <div class="glass-panel" id="dashboard-profile-card" style="display: none; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 242, 254, 0.08); border: 1px solid var(--accent-cyan); display: flex; justify-content: center; align-items: center; font-size: 18px; color: var(--accent-cyan);">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div>
+                            <h4 id="dash-profile-name" style="font-size:15px; font-weight: 600;">Sarah Jenkins</h4>
+                            <p id="dash-profile-email" style="font-size:12px; color: var(--text-muted);">patient@hearthome.ai</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 11.5px; border-top: 1px solid var(--border-color); padding-top: 10px;">
+                        <div><span style="color:var(--text-muted)">Record ID:</span> <strong style="color: var(--text-primary);">HH-2910-388</strong></div>
+                        <div><span style="color:var(--text-muted)">Blood Type:</span> <strong style="color: var(--text-primary);" id="dash-profile-blood">O+</strong></div>
+                        <div><span style="color:var(--text-muted)">Age:</span> <strong style="color: var(--text-primary);" id="dash-profile-age">34 yrs</strong></div>
+                        <div><span style="color:var(--text-muted)">Gender:</span> <strong style="color: var(--text-primary);" id="dash-profile-gender">Female</strong></div>
+                        <div><span style="color:var(--text-muted)">Height:</span> <strong style="color: var(--text-primary);" id="dash-profile-height">175 cm</strong></div>
+                        <div><span style="color:var(--text-muted)">Weight:</span> <strong style="color: var(--text-primary);" id="dash-profile-weight">72 kg</strong></div>
+                        <div style="grid-column: span 2;"><span style="color:var(--text-muted)">Chronic Declarations:</span> <strong style="color: var(--accent-crimson);">Cardiac Triaging Screening</strong></div>
+                    </div>
+                </div>
+
+                <!-- Medical Chatbot Assistant -->
+                <div class="glass-panel chatbot-card" id="chatbot-card-container" style="display: none; height: 100%;">
+                    <div class="chatbot-header">
+                        <div class="chatbot-header-info">
+                            <div class="chatbot-status"></div>
+                            <div>
+                                <h3 id="active-nlp-model-label">BioGPT Model</h3>
+                                <p style="font-size:11px; color:var(--text-muted);">Biomedical Chatbot Assistant</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-robot" style="font-size: 20px; color: var(--accent-cyan);"></i>
+                    </div>
+
+                    <div class="chatbot-messages" id="chatbot-messages-list">
+                        <!-- Loaded dynamically -->
+                    </div>
+
+                    <!-- Quick prompt templates -->
+                    <div class="chat-suggestions">
+                        <button class="chat-suggest-btn" onclick="sendChatMessage('Explain my results')">Explain results</button>
+                        <button class="chat-suggest-btn" onclick="sendChatMessage('What precautions should I take?')">Precautions</button>
+                        <button class="chat-suggest-btn" onclick="sendChatMessage('Should I see a doctor?')">Cardiologist?</button>
+                        <button class="chat-suggest-btn" onclick="sendChatMessage('Recommend datasets for this model')">Model datasets</button>
+                    </div>
+
+                    <div class="chat-input-wrapper">
+                        <input type="text" id="chat-input-el" class="chat-input" placeholder="Type a message (e.g., diet, exercise, symptoms)...">
+                        <button id="chat-send-btn-el" class="chat-send-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diagnostic History Logs -->
+        <div class="glass-panel history-section" id="dashboard-history-section">
+            <div class="history-card-header">
+                <h3><i class="fas fa-history" style="color: var(--accent-cyan);"></i> Patient Scan & Report Archive</h3>
+                <span style="font-size:12px; color:var(--text-muted);">Persisted locally via LocalStorage</span>
+            </div>
+            <div class="history-table-container">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Report ID</th>
+                            <th>Scan Date</th>
+                            <th>Scan Type</th>
+                            <th>AI Model</th>
+                            <th>AI Diagnosis</th>
+                            <th>Confidence</th>
+                            <th>Review Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body">
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. SETTINGS SECTION -->
+    <section id="settings-page" class="page-section">
+        <h2 class="section-title"><i class="fas fa-cog" style="color: var(--accent-cyan);"></i> Patient Preferences & Settings</h2>
+        
+        <div class="doctor-layout" style="grid-template-columns: 1fr 1.2fr;">
+            <!-- Left Panel: General layout toggles -->
+            <div class="glass-panel">
+                <h3 style="margin-bottom: 20px;"><i class="fas fa-sliders-h"></i> Dashboard Layout Options</h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: 8px;">
+                        <div>
+                            <strong style="display: block; font-size:14px;">Show Profile Panel</strong>
+                            <span style="font-size:12px; color: var(--text-muted);">Display your health statistics summary on dashboard.</span>
+                        </div>
+                        <input type="checkbox" id="setting-show-profile-checkbox" style="width: 20px; height: 20px; cursor: pointer; accent-color: var(--accent-cyan);" checked onchange="appState.toggleSetting('profile')">
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: 8px;">
+                        <div>
+                            <strong style="display: block; font-size:14px;">Show Uploaded Reports Archive</strong>
+                            <span style="font-size:12px; color: var(--text-muted);">Display your medical scans archive table on dashboard.</span>
+                        </div>
+                        <input type="checkbox" id="setting-show-reports-checkbox" style="width: 20px; height: 20px; cursor: pointer; accent-color: var(--accent-cyan);" checked onchange="appState.toggleSetting('reports')">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Profile info & More Settings -->
+            <div class="glass-panel" style="display: flex; flex-direction: column; gap: 24px;">
+                <!-- Profile details -->
+                <div>
+                    <h3 style="margin-bottom: 15px;"><i class="fas fa-id-card"></i> Patient Profile Information</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; background: rgba(0, 242, 254, 0.03); border: 1px solid var(--border-color); padding: 16px; border-radius: 10px;">
+                        <div>
+                            <span style="font-size:11px; color: var(--text-muted); display:block;">SIMULATED NAME</span>
+                            <strong id="setting-profile-name" style="font-size:14px;">Sarah Jenkins</strong>
+                        </div>
+                        <div>
+                            <span style="font-size:11px; color: var(--text-muted); display:block;">EMAIL ADDRESS</span>
+                            <strong id="setting-profile-email" style="font-size:14px;">patient@hearthome.ai</strong>
+                        </div>
+                        <div>
+                            <span style="font-size:11px; color: var(--text-muted); display:block;">HEALTH CARD ID</span>
+                            <strong style="font-size:14px;">HH-2910-388</strong>
+                        </div>
+                        <div>
+                            <span style="font-size:11px; color: var(--text-muted); display:block;">BLOOD TYPE</span>
+                            <strong id="setting-profile-blood" style="font-size:14px;">O+</strong>
+                        </div>
+                        <div>
+                            <span style="font-size:11px; color: var(--text-muted); display:block;">AGE</span>
+                            <strong id="setting-profile-age" style="font-size:14px;">34 yrs</strong>
+                        </div>
+                        <div>
+                            <span style="font-size:11px; color: var(--text-muted); display:block;">GENDER</span>
+                            <strong id="setting-profile-gender" style="font-size:14px;">Female</strong>
+                        </div>
+                        <div>
+                            <span style="font-size:11px; color: var(--text-muted); display:block;">HEIGHT / WEIGHT</span>
+                            <strong style="font-size:14px;"><span id="setting-profile-height">175</span> cm / <span id="setting-profile-weight">72</span> kg</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- More settings -->
+                <div>
+                    <h3 style="margin-bottom: 15px;"><i class="fas fa-sliders-h"></i> More Settings</h3>
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size:13px; color: var(--text-muted);">Primary Brand Color Accent:</span>
+                            <select id="setting-theme-select" style="background:var(--bg-dark); color:white; border:1px solid var(--border-color); padding: 6px 12px; border-radius:6px; font-size:13px; font-family:inherit;" onchange="appState.changeThemeAccent(this.value)">
+                                <option value="cyan">AI Cyan Neon</option>
+                                <option value="crimson">Cardiology Crimson</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size:13px; color: var(--text-muted);">AI Scan Animation Speed:</span>
+                            <select id="setting-laser-speed-select" style="background:var(--bg-dark); color:white; border:1px solid var(--border-color); padding: 6px 12px; border-radius:6px; font-size:13px; font-family:inherit;" onchange="appState.changeLaserSpeed(this.value)">
+                                <option value="medium">Standard (2s)</option>
+                                <option value="fast">Fast (1.2s)</option>
+                                <option value="slow">Slow (4s)</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top:15px; margin-top:5px;">
+                            <span style="font-size:13px; color: var(--text-muted);">Reset Simulated Diagnostic Cache:</span>
+                            <button class="glass-button" style="border-color: var(--accent-crimson); color: var(--accent-crimson); font-size:12px; padding:6px 14px;" onclick="appState.wipeDatabase()">
+                                <i class="fas fa-trash-alt"></i> Reset Database
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. DOCTOR PORTAL DASHBOARD -->
+    <section id="doctor-page" class="page-section">
+        <div class="doctor-layout">
+            <!-- Left panel: Patient submissions queue -->
+            <div class="glass-panel queue-panel">
+                <h3><i class="fas fa-hospital-user" style="color: var(--accent-crimson);"></i> Patient Scan Review Queue</h3>
+                <div class="queue-list" id="doctor-queue-list">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Right panel: Interactive review portal -->
+            <div id="doctor-review-portal" class="review-portal-panel">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-modal-overlay" class="modal-overlay">
+        <div class="glass-panel modal-box">
+            <span class="close-modal-btn" id="close-auth-modal-btn">&times;</span>
+            <div class="modal-header">
+                <h2>Clinical Dashboard Login</h2>
+                <p>Select role to configure pre-seeded accounts</p>
+            </div>
+            
+            <div class="role-toggle-bar">
+                <div class="role-toggle-btn active-role" id="role-toggle-patient">Patient Role</div>
+                <div class="role-toggle-btn" id="role-toggle-doctor">Doctor Role</div>
+            </div>
+
+            <form id="auth-form-el">
+                <div class="form-group">
+                    <label for="auth-email-input">User Email Address</label>
+                    <div class="form-input-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="auth-email-input" class="form-input" value="patient@hearthome.ai" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="auth-pass-input">Credential Password</label>
+                    <div class="form-input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="auth-pass-input" class="form-input" placeholder="Enter password (e.g. patient123)" required>
+                    </div>
+                </div>
+
+                <!-- Patient Specific Diagnostic Parameters (Hidden for Doctor) -->
+                <div id="patient-auth-fields" style="display: block;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="auth-age-input">Age (years)</label>
+                            <input type="number" id="auth-age-input" class="form-input" style="padding-left:12px;" min="1" max="120" value="34" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="auth-gender-select">Gender</label>
+                            <select id="auth-gender-select" class="form-input" style="padding-left:12px; appearance: auto; background: var(--bg-dark); color: white;">
+                                <option value="Female">Female</option>
+                                <option value="Male">Male</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="auth-height-input">Height (cm)</label>
+                            <input type="number" id="auth-height-input" class="form-input" style="padding-left:12px;" min="50" max="250" value="175" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="auth-weight-input">Weight (kg)</label>
+                            <input type="number" id="auth-weight-input" class="form-input" style="padding-left:12px;" min="10" max="300" value="72" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0; grid-column: span 2;">
+                            <label for="auth-blood-select">Blood Type</label>
+                            <select id="auth-blood-select" class="form-input" style="padding-left:12px; appearance: auto; background: var(--bg-dark); color: white;">
+                                <option value="O+">O+ (O Positive)</option>
+                                <option value="O-">O- (O Negative)</option>
+                                <option value="A+">A+ (A Positive)</option>
+                                <option value="A-">A- (A Negative)</option>
+                                <option value="B+">B+ (B Positive)</option>
+                                <option value="B-">B- (B Negative)</option>
+                                <option value="AB+">AB+ (AB Positive)</option>
+                                <option value="AB-">AB- (AB Negative)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="primary-button" style="width: 100%; justify-content: center; margin-top: 10px;">
+                    <i class="fas fa-door-open"></i> Authenticate & Enter Dashboard
+                </button>
+            </form>
+
+            <div class="one-click-login-box" id="one-click-login-box-container">
+                <h4>Quick Fill Demo Account:</h4>
+                <div class="one-click-links">
+                    <span class="one-click-link" onclick="appState.quickFill('patient')">
+                        <i class="fas fa-sign-in-alt"></i> patient@hearthome.ai (Patient View)
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- printable PDF templates (visibility: hidden in CSS unless printing) -->
+    <div id="printable-report-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
